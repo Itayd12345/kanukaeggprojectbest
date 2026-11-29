@@ -7,6 +7,7 @@ import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -14,6 +15,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,6 +46,7 @@ public class activity_players_board extends AppCompatActivity implements
             return insets;
         });
         Intent intent = getIntent();
+        players = new ArrayList<>();
         rv_players = (RecyclerView) findViewById(R.id.rv_players);
         btn_back = (Button)findViewById(R.id.btn_back);
         btn_delete = findViewById(R.id.btn_delete);
@@ -51,6 +58,23 @@ public class activity_players_board extends AppCompatActivity implements
         btn_delete.setOnClickListener(this);
         rv_players.setAdapter(ea);
         rv_players.setLayoutManager(new LinearLayoutManager(this));
+        DatabaseReference playersRef = FirebaseDatabase.getInstance().getReference("Players");
+        playersRef.addValueEventListener(new ValueEventListener(){
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot){
+                players.clear();
+                for (DataSnapshot data : snapshot.getChildren())
+                {
+                    Player p = data.getValue(Player.class);
+                    if (p != null)
+                        players.add(p);
+                }
+                Collections.sort(players);
+                ea.notifyDataSetChanged();
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+        });
     }
     @Override
     public void onClick(View view)

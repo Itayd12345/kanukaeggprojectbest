@@ -4,6 +4,9 @@ public class Player implements Comparable<Player> {
     private String name;
     private String password;
     private int games;
+    public Player()
+    {
+    }
 
     public Player(String name, String password, int games) {
         this.name = name;
@@ -36,6 +39,6 @@ public class Player implements Comparable<Player> {
     }
     @Override
     public int compareTo(Player other) {
-        return (this.games - other.games);
+        return (other.games - this.games);
     }
 }

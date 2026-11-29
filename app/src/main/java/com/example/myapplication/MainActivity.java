@@ -108,8 +108,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 } else {
                     Player p = snapshot.getValue(Player.class);
                     if (p != null) {
-                        int games = p.getNumOfGames() + 1;
-                        playerRef.child("numOfGames").setValue(games);
+                        int games = p.getGames() + 1;
+                        playerRef.child("games").setValue(games);
                     }
                 }
             }
