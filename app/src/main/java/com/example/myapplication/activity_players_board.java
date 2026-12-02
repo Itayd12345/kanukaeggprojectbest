@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
@@ -50,9 +51,6 @@ public class activity_players_board extends AppCompatActivity implements
         rv_players = (RecyclerView) findViewById(R.id.rv_players);
         btn_back = (Button)findViewById(R.id.btn_back);
         btn_delete = findViewById(R.id.btn_delete);
-        dbHelper = new DatabaseHelper(this);
-        players = dbHelper.getPlayersInfo();
-        Collections.sort(players);
         ea = new adapter(players);
         this.btn_back.setOnClickListener(this);
         btn_delete.setOnClickListener(this);
@@ -74,6 +72,7 @@ public class activity_players_board extends AppCompatActivity implements
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+            }
         });
     }
     @Override
@@ -88,11 +87,10 @@ public class activity_players_board extends AppCompatActivity implements
 
             new AlertDialog.Builder(this)
                     .setView(input).setPositiveButton("Delete", (d, w) -> {
-                        dbHelper.removePlayer(input.getText().toString());
-                        players.clear();
-                        players.addAll(dbHelper.getPlayersInfo());
-                        Collections.sort(players);
-                        ea.notifyDataSetChanged();
+                        String name = input.getText().toString();
+                        if (!name.isEmpty()) {
+                            FirebaseDatabase.getInstance().getReference("Players").child(name).removeValue();
+                        }
                     })
                     .setNegativeButton("Cancel", null).show();
         }

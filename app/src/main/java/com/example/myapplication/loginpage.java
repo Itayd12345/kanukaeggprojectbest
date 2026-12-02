@@ -3,6 +3,7 @@ package com.example.myapplication;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -12,6 +13,12 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.view.View;
 import android.widget.Toast;
+
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class loginpage extends AppCompatActivity implements View.OnClickListener{
 
@@ -46,33 +53,39 @@ public class loginpage extends AppCompatActivity implements View.OnClickListener
                         Toast.LENGTH_LONG).show();
             else
             {
-                if (dbHelper.existPlayer(name))
-                {
-                    if(dbHelper.checkPassword(name, password))
-                    {
-                        et_entername.setText("");
-                        et_enterpassword.setText("");
-                        Intent intent = new Intent(loginpage.this, MainActivity.class);
-                        intent.putExtra("name", name);
-                        intent.putExtra("password", password);
-                        startActivity(intent);
+                DatabaseReference playerRef =
+                        FirebaseDatabase.getInstance().getReference("Players").child(name);
+                playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists()) {
+                            Player player = snapshot.getValue(Player.class);
+                            if (player != null && player.getPassword().equals(password)) {
+                                Intent intent = new Intent(loginpage.this, MainActivity.class);
+                                intent.putExtra("name", name);
+                                intent.putExtra("password", password);
+                                startActivity(intent);
+                            } else {
+// השחקן קיים, הסיסמה שגויה – הודעת שגיאה
+                                Toast.makeText(loginpage.this, "password inncorrect", Toast.LENGTH_LONG).show();
+                                et_entername.setText("");
+                            }
+                        } else {
+                            Player newPlayer = new Player(name, password, 0);
+                            playerRef.setValue(newPlayer);
+// המשך עם אינטנט למעבר מסך ומשיכת השם
+                            et_entername.setText("");
+                            et_enterpassword.setText("");
+                            Intent intent = new Intent(loginpage.this, MainActivity.class);
+                            intent.putExtra("name", name);
+                            intent.putExtra("password", password);
+                            startActivity(intent);
+                        }
                     }
-                    else {
-                        Toast.makeText(loginpage.this, "password incorrect",
-                                Toast.LENGTH_LONG).show();
-                        et_enterpassword.setText("");
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
                     }
-                }
-                else
-                {
-                    dbHelper.addPlayer(name, password, 0);
-                    et_entername.setText("");
-                    et_enterpassword.setText("");
-                    Intent intent = new Intent(loginpage.this, MainActivity.class);
-                    intent.putExtra("name", name);
-                    intent.putExtra("password", password);
-                    startActivity(intent);
-                }
+                });
             }
         }
     }
