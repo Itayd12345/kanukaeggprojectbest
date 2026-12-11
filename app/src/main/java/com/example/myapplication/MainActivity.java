@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import android.view.View;
 
 import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
@@ -31,6 +32,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     Button btn_scores;
     private DatabaseHelper dbHelper;
     private EggManager em;
+    private int playerNum;
+    private String roomID;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,6 +44,8 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         Intent intent = getIntent();
         em.setName(intent.getStringExtra("name"));
         em.setPassword(intent.getStringExtra("password"));
+        playerNum = intent.getIntExtra("playerNum", 0);
+        roomID = intent.getStringExtra("roomID");
         tv_count = findViewById(R.id.tv_count);
         imgbtn_egg = findViewById(R.id.imgbtn_egg);
         btn_reset = findViewById(R.id.btn_reset);
@@ -61,19 +66,49 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        DatabaseReference roomRef =
+                FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+        roomRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
+                    finish();
+                    return;
+                }
+                Room r = snapshot.getValue(Room.class);
+                if (r == null) return;
+                if ("waiting".equals(r.getStatus())) {
+                    tv_helpme.setText("Waiting for player 2...");
+                    imgbtn_egg.setEnabled(false);
+                } else {
+                    if ("ready".equals(r.getStatus())) {
+                        if (r.getEggCount() == 0) {
+                            imgbtn_egg.setImageResource(R.drawable.hatchchicken);
+                            tv_count.setVisibility(View.INVISIBLE);
+                            tv_helpme.setVisibility(View.INVISIBLE);
+                        } else {
+                            imgbtn_egg.setEnabled(true);
+                            tv_count.setText(String.valueOf(r.getEggCount()));
+                            if (r.getTurn() == playerNum) {
+                                tv_helpme.setText("Your turn!");
+                            } else {
+                                tv_helpme.setText("Opponent's turn...");
+                            }
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        });
     }
 
     @Override
     public void onClick(View v) {
-        if (v == imgbtn_egg && !em.isItTime()) {
-            em.setCount(em.getCount() - 1);
-            tv_count.setText(String.valueOf(em.getCount()));
-            if (em.isItTime() && v == imgbtn_egg) {
-                imgbtn_egg.setImageResource(R.drawable.hatchchicken);
-                tv_count.setVisibility(View.INVISIBLE);
-                tv_helpme.setVisibility(View.INVISIBLE);
-                updateGamesInFB(em.getName(), em.getPassword());
-            }
+        if (v == imgbtn_egg) {
+            clickEgg();
         }
         if (v == btn_reset) {
             em.setCount(10);
@@ -97,6 +132,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             startActivity(intent);
         }
     }
+
     public void updateGamesInFB(String name, String password) {
         DatabaseReference playerRef = FirebaseDatabase.getInstance().getReference("Players").child(name);
         playerRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -113,8 +149,42 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                     }
                 }
             }
-        @Override
-        public void onCancelled (@NonNull com.google.firebase.database.DatabaseError error){
-        }
-    });
-}}
+
+            @Override
+            public void onCancelled(@NonNull com.google.firebase.database.DatabaseError error) {
+            }
+        });
+    }
+    public void clickEgg() {
+        DatabaseReference roomRef =
+                FirebaseDatabase.getInstance().getReference("Rooms").child(roomID);
+        roomRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
+                    finish();
+                } else {
+                    Room r = snapshot.getValue(Room.class);
+                    if ((r != null) && (r.getTurn() == playerNum) &&
+                            (r.getStatus().equals("ready"))) {
+                        em.setCount(r.getEggCount() - 1);
+                        roomRef.child("eggCount").setValue(em.getCount());
+                        if (em.isItTime()) {
+                            imgbtn_egg.setImageResource(R.drawable.hatchchicken);
+                            tv_count.setVisibility(View.INVISIBLE);
+                            tv_helpme.setVisibility(View.INVISIBLE);
+                            updateGamesInFB(em.getName(), em.getPassword());
+                        } else {
+                            tv_count.setText(String.valueOf(em.getCount()));
+                            roomRef.child("turn").setValue((playerNum + 1) % 2);
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+            }
+        });
+    }
+}

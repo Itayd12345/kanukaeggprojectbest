@@ -61,7 +61,7 @@ public class loginpage extends AppCompatActivity implements View.OnClickListener
                         if (snapshot.exists()) {
                             Player player = snapshot.getValue(Player.class);
                             if (player != null && player.getPassword().equals(password)) {
-                                Intent intent = new Intent(loginpage.this, MainActivity.class);
+                                Intent intent = new Intent(loginpage.this, Lobby.class);
                                 intent.putExtra("name", name);
                                 intent.putExtra("password", password);
                                 startActivity(intent);
@@ -76,7 +76,7 @@ public class loginpage extends AppCompatActivity implements View.OnClickListener
 // המשך עם אינטנט למעבר מסך ומשיכת השם
                             et_entername.setText("");
                             et_enterpassword.setText("");
-                            Intent intent = new Intent(loginpage.this, MainActivity.class);
+                            Intent intent = new Intent(loginpage.this, Lobby.class);
                             intent.putExtra("name", name);
                             intent.putExtra("password", password);
                             startActivity(intent);
