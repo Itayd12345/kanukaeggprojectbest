@@ -4,8 +4,15 @@ public class Player implements Comparable<Player> {
     private String name;
     private String password;
     private int games;
+    private int score;
     public Player()
     {
+    }
+    public Player(String name, String password, int games, int score){
+        this.name = name;
+        this.password = password;
+        this.games = games;
+        this.score = score;
     }
 
     public Player(String name, String password, int games) {
@@ -32,6 +39,13 @@ public class Player implements Comparable<Player> {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public int getScore() {
+        return score;
+    }
+    public void setScore(int score) {
+        this.score = score;
     }
 
     public void setPassword(String password) {

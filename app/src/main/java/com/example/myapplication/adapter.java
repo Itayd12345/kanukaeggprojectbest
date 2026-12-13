@@ -13,10 +13,12 @@ import java.util.ArrayList;
 public class adapter extends RecyclerView.Adapter<adapter.MyViewHolder>{
      //   הנתונים ממסד שנקבל השחקנים רשימת //
         private ArrayList<Player> playersList;
+        private String game;
       //  בונה פעולה //
-        public adapter(ArrayList<Player> playersList) {
-            this.playersList = playersList;
-        }
+      public adapter(ArrayList<Player> playersList, String game) {
+          this.playersList = playersList;
+          this.game = game;
+      }
         //בודדת שורה של התצוגה לרכיבי הקישורים את ששומרת פעולה //
         @NonNull
         @Override
@@ -33,7 +35,10 @@ public class adapter extends RecyclerView.Adapter<adapter.MyViewHolder>{
      //       המסך על אותו ומציגים מהרשימה נתון לוקחים :הקסם קורה כאן //
             Player currentUser = playersList.get(position);
             holder.tvName.setText(currentUser.getName());
-            holder.tvScore.setText(String.valueOf(currentUser.getGames()));
+            if (game.equals("memory"))
+                holder.tvScore.setText(String.valueOf(currentUser.getScore()));
+            else
+                holder.tvScore.setText(String.valueOf(currentUser.getGames()));
         }
 //:ברשימה השורות מספר את מחזיר //
         @Override

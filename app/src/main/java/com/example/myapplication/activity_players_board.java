@@ -35,6 +35,7 @@ public class activity_players_board extends AppCompatActivity implements
     private adapter ea;
     private Button btn_delete;
     private Boolean deletetime = false;
+    private String game;
     // initiate the screen:
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,11 +48,14 @@ public class activity_players_board extends AppCompatActivity implements
             return insets;
         });
         Intent intent = getIntent();
+        game = intent.getStringExtra("game");
+        if (game == null)
+            game = "egg";
         players = new ArrayList<>();
         rv_players = (RecyclerView) findViewById(R.id.rv_players);
         btn_back = (Button)findViewById(R.id.btn_back);
         btn_delete = findViewById(R.id.btn_delete);
-        ea = new adapter(players);
+        ea = new adapter(players, game);
         this.btn_back.setOnClickListener(this);
         btn_delete.setOnClickListener(this);
         rv_players.setAdapter(ea);
@@ -64,10 +68,17 @@ public class activity_players_board extends AppCompatActivity implements
                 for (DataSnapshot data : snapshot.getChildren())
                 {
                     Player p = data.getValue(Player.class);
-                    if (p != null)
-                        players.add(p);
+                    if (p != null) {
+                        if (game.equals("memory") && p.getScore() > 0)
+                            players.add(p);
+                        if (game.equals("egg") && p.getGames() > 0)
+                            players.add(p);
+                    }
                 }
-                Collections.sort(players);
+                if (game.equals("memory"))
+                    Collections.sort(players, (a, b) -> b.getScore() - a.getScore());
+                else
+                    Collections.sort(players);
                 ea.notifyDataSetChanged();
             }
             @Override

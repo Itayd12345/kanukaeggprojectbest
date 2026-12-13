@@ -33,6 +33,9 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
     private String password;
     private String roomID;
     private boolean isCreator = true;
+    private Button btn_egg;
+    private  Button btn_memory;
+    private String game = "egg";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,18 +53,21 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
         btn_join = (Button) findViewById(R.id.btn_join);
         btn_close = (Button) findViewById(R.id.btn_close);
         img_back = (ImageView) findViewById(R.id.img_back);
+        btn_egg = findViewById(R.id.btn_egg);
+        btn_memory = findViewById(R.id.btn_memory);
         btn_create.setOnClickListener(this);
         btn_join.setOnClickListener(this);
         btn_create.setOnClickListener(this);
         btn_close.setOnClickListener(this);
         img_back.setOnClickListener(this);
+        btn_egg.setOnClickListener(this);
+        btn_memory.setOnClickListener(this);
         btn_close.setVisibility(View.INVISIBLE);
         Intent intent = getIntent();
         name = intent.getStringExtra("name");
         password = intent.getStringExtra("password");
         tv_welcome.setText("Welcome " + name);
     }
-
     @Override
     public void onClick(View view) {
         if (view == btn_create) {
@@ -83,9 +89,14 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
                             isCreator = true;
                             btn_close.setText("Close Room");
                             btn_close.setVisibility(View.VISIBLE);
-                            Room newRoom = new Room(roomID, name, "", 9, "waiting");
+                            Room newRoom = new Room(roomID, name, "", 10, "waiting");
+                            newRoom.setGame(game);
                             roomRef.setValue(newRoom);
-                            Intent intent = new Intent(Lobby.this, MainActivity.class);
+                            Intent intent;
+                            if (game.equals("memory"))
+                                intent = new Intent(Lobby.this, MemoryGame.class);
+                            else
+                                intent = new Intent(Lobby.this, MainActivity.class);
                             intent.putExtra("name", name);
                             intent.putExtra("password", password);
                             intent.putExtra("roomId", roomID);
@@ -125,7 +136,11 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
                                 btn_close.setVisibility(View.VISIBLE);
                                 roomRef.child("name2").setValue(name);
                                 roomRef.child("status").setValue("ready");
-                                Intent intent = new Intent(Lobby.this, MainActivity.class);
+                                Intent intent;
+                                if ("memory".equals(r.getGame()))
+                                    intent = new Intent(Lobby.this, MemoryGame.class);
+                                else
+                                    intent = new Intent(Lobby.this, MainActivity.class);
                                 intent.putExtra("name", name);
                                 intent.putExtra("password", password);
                                 intent.putExtra("roomId", roomID);
@@ -163,6 +178,12 @@ public class Lobby extends AppCompatActivity implements View.OnClickListener {
                 }
                 roomID = null;
             }
+        }
+        if (view == btn_egg){
+            game = "egg";
+        }
+        if (view == btn_memory){
+            game = "memory";
         }
     }
 }

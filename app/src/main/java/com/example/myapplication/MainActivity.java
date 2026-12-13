@@ -129,6 +129,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
         if (v == btn_scores) {
             Intent intent = new Intent(this, activity_players_board.class);
+            intent.putExtra("game", "egg");
             startActivity(intent);
         }
     }
