@@ -168,13 +168,13 @@ public class MemoryGame extends AppCompatActivity implements
                 matched.add(false);
             }
         }
-        roomRef.child("board").setValue(board);
-        roomRef.child("matched").setValue(matched);
-        roomRef.child("first").setValue(-1);
-        roomRef.child("second").setValue(-1);
         roomRef.child("score1").setValue(0);
         roomRef.child("score2").setValue(0);
+        roomRef.child("first").setValue(-1);
+        roomRef.child("second").setValue(-1);
         roomRef.child("turn").setValue(0);
+        roomRef.child("matched").setValue(matched);
+        roomRef.child("board").setValue(board);
     }
 
     public int flipImage(int i, int j)
@@ -269,7 +269,9 @@ public class MemoryGame extends AppCompatActivity implements
             {
                 @Override
                 public void run() {
-                    img_gameOver.setVisibility(View.VISIBLE);
+                    if (mg.checkFinish(pairs)) {
+                        img_gameOver.setVisibility(View.VISIBLE);
+                    }
                 }
             },500);
             if (leaderUpdated == false) {

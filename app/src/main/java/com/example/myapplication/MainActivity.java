@@ -88,6 +88,10 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                             tv_helpme.setVisibility(View.INVISIBLE);
                         } else {
                             imgbtn_egg.setEnabled(true);
+                            em.setCount(r.getEggCount());
+                            imgbtn_egg.setImageResource(R.drawable.niceegg);
+                            tv_count.setVisibility(View.VISIBLE);
+                            tv_helpme.setVisibility(View.VISIBLE);
                             tv_count.setText(String.valueOf(r.getEggCount()));
                             if (r.getTurn() == playerNum) {
                                 tv_helpme.setText("Your turn!");
@@ -112,6 +116,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
         if (v == btn_reset) {
             em.setCount(10);
+            FirebaseDatabase.getInstance().getReference("Rooms").child(roomID).child("eggCount").setValue(10);
             tv_count.setText(String.valueOf(em.getCount()));
             imgbtn_egg.setImageResource(R.drawable.niceegg);
             tv_count.setVisibility(View.VISIBLE);
@@ -167,7 +172,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                 } else {
                     Room r = snapshot.getValue(Room.class);
                     if ((r != null) && (r.getTurn() == playerNum) &&
-                            (r.getStatus().equals("ready"))) {
+                            (r.getStatus().equals("ready")) && (r.getEggCount() > 0)) {
                         em.setCount(r.getEggCount() - 1);
                         roomRef.child("eggCount").setValue(em.getCount());
                         if (em.isItTime()) {
